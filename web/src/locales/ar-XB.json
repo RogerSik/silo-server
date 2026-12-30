@@ -78824,6 +78824,24 @@
       "value": "\u200F\u202EShow versions from all libraries\u202C"
     }
   ],
+  "web.admin.settings.libraryMetadata.general.defaultLanguage.description": [
+    {
+      "type": 0,
+      "value": "\u200F\u202EProfiles that have not chosen a metadata language see titles and descriptions in this one. Anyone can still choose another in their own settings.\u202C"
+    }
+  ],
+  "web.admin.settings.libraryMetadata.general.defaultLanguage.label": [
+    {
+      "type": 0,
+      "value": "\u200F\u202EDefault metadata language\u202C"
+    }
+  ],
+  "web.admin.settings.libraryMetadata.general.defaultLanguage.library": [
+    {
+      "type": 0,
+      "value": "\u200F\u202EEach library's language\u202C"
+    }
+  ],
   "web.admin.settings.libraryMetadata.general.fallbackLanguage.description": [
     {
       "type": 0,

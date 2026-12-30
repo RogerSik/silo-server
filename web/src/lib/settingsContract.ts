@@ -9,7 +9,7 @@
  */
 
 export const SETTINGS_API_VERSION = 1;
-export const SETTINGS_REVISION = 39;
+export const SETTINGS_REVISION = 40;
 
 export interface SettingSuggestedOption {
   value: string;
@@ -468,6 +468,7 @@ export const SETTING_DEFINITIONS: Record<SettingKey, SettingDefinition> = {
     scopeIntroducedIn: [1],
     resolutionOrder: ["profile", "default"],
     defaultValue: null,
+    adminDefault: true,
     label: "Metadata language",
     description: "Preferred language for titles, descriptions, and artwork when available.",
     category: "catalog",

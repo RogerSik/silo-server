@@ -190,8 +190,8 @@ constraint members when a policy constrained it, and â€” when a stored row won â
 plus the winning row's own scope and identity members. A default winner has none of the row
 members.
 
-A definition marked `admin_default` (today `ui.title_art`, `ui.next_up_mode`,
-`ui.next_up_new_releases_first` and `tv.live_buffer_seconds`) can have its default replaced for the
+A definition marked `admin_default` (today `catalog.metadata_language`, `ui.title_art`,
+`ui.next_up_mode`, `ui.next_up_new_releases_first` and `tv.live_buffer_seconds`) can have its default replaced for the
 whole server by an administrator. The value is stored as JSON text in the server setting
 `defaults.<key>` (for example `defaults.ui.title_art`), written through the admin settings API and
 validated against the definition's value schema; an empty value removes it. A viewer with no stored
@@ -1129,6 +1129,12 @@ English, language-neutral, then any other language. This applies to English
 libraries too, where a textless poster now beats one titled in another
 language. With it off, a poster in any language still beats a textless one.
 The setting applies without a restart.
+
+`defaults.catalog.metadata_language` (default empty) is the metadata language of
+profiles that have not chosen one, as a JSON string such as `"de"`. It applies
+ahead of the library's language, on Home as well as inside a library. Empty
+leaves the choice to each library. It selects among stored text and fetches
+none, so list the language in `metadata.saved_languages` unless a library uses it.
 
 `metadata.saved_languages` (default empty) is a server-wide setting listing the
 languages in which refreshes save movie and series titles, descriptions and

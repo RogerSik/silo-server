@@ -14,6 +14,10 @@ import { useRestartKeys } from "@/hooks/useRestartKeys";
 import { useT, type Translate } from "@/i18n";
 import { languageOptions } from "@/player/utils/languageNames";
 import { useSettingsForm } from "@/hooks/useSettingsForm";
+import { namedLanguageOptionsFor } from "@/lib/languageOptions";
+import { ORIGINAL_METADATA_LANGUAGE } from "@/lib/metadataLanguagePreferences";
+import { adminDefaultServerKey, storedAdminDefault } from "@/lib/settingsAdminDefaults";
+import { SETTING_KEYS } from "@/lib/settingsContract";
 import { FieldGroup } from "./FieldGroup";
 import {
   EXTRA_RATING_SOURCES_KEY,
@@ -35,12 +39,17 @@ import { SettingField, SettingFieldStatus } from "./SettingField";
 import { WORKER_SETTING_DEFAULTS, hasWorkerOverrides } from "./settingsWorkerDefaults";
 
 const SAVED_LANGUAGES_KEY = "metadata.saved_languages";
+/** The server-wide default for profiles that have not chosen a metadata language. */
+const DEFAULT_LANGUAGE_KEY = adminDefaultServerKey(SETTING_KEYS.CATALOG_METADATA_LANGUAGE);
+/** Select value for no default: each library's own language applies. */
+const LIBRARY_LANGUAGE = "library";
 
 // Skip markers are on Playback, search on its own Search page, and saving
 // provider artwork on Storage; none of their keys are loaded here.
 const GENERAL_KEYS = [
   "catalog.scope_versions_to_library",
   "catalog.show_unavailable_episodes",
+  DEFAULT_LANGUAGE_KEY,
   "metadata.fallback_language",
   SAVED_LANGUAGES_KEY,
 ];
@@ -58,6 +67,22 @@ function fallbackLanguageOptions(t: Translate) {
       value: "original",
       label: t("web.admin.settings.libraryMetadata.general.fallbackLanguage.original"),
     },
+  ];
+}
+
+function defaultLanguageOptions(t: Translate, current: string | null) {
+  return [
+    {
+      value: LIBRARY_LANGUAGE,
+      label: t("web.admin.settings.libraryMetadata.general.defaultLanguage.library"),
+    },
+    {
+      value: ORIGINAL_METADATA_LANGUAGE,
+      label: t("web.settings.metadataLanguage.originalLanguage"),
+    },
+    ...namedLanguageOptionsFor(SETTING_KEYS.CATALOG_METADATA_LANGUAGE, current).filter(
+      (language) => language.value !== ORIGINAL_METADATA_LANGUAGE,
+    ),
   ];
 }
 
@@ -104,6 +129,10 @@ const KEYS = [
 export default function LibraryMetadataSettings() {
   const t = useT();
   const form = useSettingsForm({ keys: KEYS });
+  const defaultLanguage = storedAdminDefault(
+    SETTING_KEYS.CATALOG_METADATA_LANGUAGE,
+    form.getValue(DEFAULT_LANGUAGE_KEY),
+  ) as string | null;
   const restartKeys = useRestartKeys();
   // An older API node has no rating source list, so the Ratings group shows
   // only where the server says it has one.
@@ -214,6 +243,22 @@ export default function LibraryMetadataSettings() {
             }
             onChange={(value) => form.setValue("catalog.show_unavailable_episodes", value)}
             restartRequired={restartKeys.has("catalog.show_unavailable_episodes")}
+          />
+          <SettingField
+            label={t("web.admin.settings.libraryMetadata.general.defaultLanguage.label")}
+            type="select"
+            description={t(
+              "web.admin.settings.libraryMetadata.general.defaultLanguage.description",
+            )}
+            value={defaultLanguage ?? LIBRARY_LANGUAGE}
+            onChange={(value) =>
+              form.setValue(
+                DEFAULT_LANGUAGE_KEY,
+                value === LIBRARY_LANGUAGE ? "" : JSON.stringify(value),
+              )
+            }
+            options={defaultLanguageOptions(t, defaultLanguage)}
+            restartRequired={restartKeys.has(DEFAULT_LANGUAGE_KEY)}
           />
           <SettingField
             label={t("web.admin.settings.libraryMetadata.general.fallbackLanguage.label")}

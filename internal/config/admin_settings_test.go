@@ -37,6 +37,8 @@ func TestNormalizeAdminSettingRejectsInvalidValues(t *testing.T) {
 		// An administrator default is validated against the value schema of the
 		// setting it stands in for, so the resolver never has to discard one.
 		{key: "defaults.ui.title_art", value: "off"},
+		{key: "defaults.catalog.metadata_language", value: "de"},
+		{key: "defaults.catalog.metadata_language", value: `"not a tag"`},
 		{key: "autoscan.events_retention_days", value: "3651"},
 		{key: DashboardHiddenAttentionSettingKey, value: `["email",null]`},
 		{key: MetadataSavedLanguagesSettingKey, value: "es,x-silo-original"},
@@ -64,6 +66,8 @@ func TestNormalizeAdminSettingAcceptsDirectConnectionValues(t *testing.T) {
 		{key: "direct_connections.announced_endpoints", value: "10.0.0.5:51820,100.64.1.2:51820,[fd00::1]:51820", want: "10.0.0.5:51820,100.64.1.2:51820,[fd00::1]:51820"},
 		{key: MetadataSavedLanguagesSettingKey, value: " PT-br, es,,es ", want: "es,pt-BR"},
 		{key: MetadataSavedLanguagesSettingKey, value: "All", want: "all"},
+		{key: "defaults.catalog.metadata_language", value: ` "de" `, want: `"de"`},
+		{key: "defaults.catalog.metadata_language", value: "", want: ""},
 		// Zero turns the paused-session timeout off.
 		{key: playback.PausedSessionTimeoutSettingKey, value: "0", want: "0"},
 	}
