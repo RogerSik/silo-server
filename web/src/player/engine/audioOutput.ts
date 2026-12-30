@@ -40,7 +40,7 @@ export class EngineAudioOutput {
         numberOfInputs: 0,
         numberOfOutputs: 1,
         outputChannelCount: [channels],
-        processorOptions: { channels },
+        processorOptions: { channels, boost: sourceChannels > 2 && channels === 2 },
       });
       node.port.onmessage = (event: MessageEvent<WorkletToPageMessage>) => onMessage(event.data);
       // After a processor exception the browser outputs silence for the

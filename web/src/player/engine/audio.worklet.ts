@@ -9,6 +9,7 @@
  * at that rate, and the samples come from a time stretcher that keeps the
  * audio's pitch.
  */
+import { StereoBoost } from "./stereoBoost";
 import { TimeStretcher } from "./timeStretch";
 import type {
   PageToWorkletMessage,
@@ -25,8 +26,14 @@ declare class AudioWorkletProcessor {
 }
 declare function registerProcessor(
   name: string,
-  processor: new (options: { processorOptions: { channels: number } }) => AudioWorkletProcessor,
+  processor: new (options: { processorOptions: ProcessorOptions }) => AudioWorkletProcessor,
 ): void;
+
+interface ProcessorOptions {
+  channels: number;
+  /** The stream is surround mixed down to stereo. */
+  boost?: boolean;
+}
 
 interface Chunk {
   samples: Float32Array;
@@ -75,12 +82,15 @@ class EngineAudioProcessor extends AudioWorkletProcessor {
    * sequence padded with silence.
    */
   private finishing = false;
+  private readonly boost: StereoBoost | null;
 
-  constructor(options: { processorOptions: { channels: number } }) {
+  constructor(options: { processorOptions: ProcessorOptions }) {
     super(options);
     this.channels = options.processorOptions.channels;
     this.stretcher = new TimeStretcher(this.channels, sampleRate);
     this.stretchInput = new Float32Array(this.stretcher.maxInputFrames * this.channels);
+    this.boost =
+      options.processorOptions.boost && this.channels === 2 ? new StereoBoost(sampleRate) : null;
     this.port.onmessage = (event: MessageEvent<PageToWorkletMessage>) => this.onPage(event.data);
   }
 
@@ -100,6 +110,7 @@ class EngineAudioProcessor extends AudioWorkletProcessor {
     this.renderedUntil = null;
     this.finishing = false;
     this.stretcher.reset();
+    this.boost?.reset();
   }
 
   private onPage(message: PageToWorkletMessage): void {
@@ -215,6 +226,7 @@ class EngineAudioProcessor extends AudioWorkletProcessor {
         this.renderedUntil = this.queue[0].timestamp + this.offset / sampleRate;
       }
     }
+    if (output.length >= 2) this.boost?.process(output[0]!, output[1]!, rendered);
     for (let c = 0; c < output.length; c++) output[c]!.fill(0, rendered);
 
     const ranDry =
