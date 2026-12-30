@@ -118,6 +118,10 @@ type ProcessRequest struct {
 	// fallback is the fallback-language text processInternal fetched for the
 	// gaps its providers left; mergeAndPersist applies it to a base-row write.
 	fallback *fallbackText
+	// skipLocal leaves the local provider out: a pass in a saved language, which
+	// no library sets, must not take an NFO written in the library's language
+	// for a translation.
+	skipLocal bool
 	// sidecarMatch holds the local sidecar files an initial match is reading,
 	// stamped before and after its reads; nil records nothing. See
 	// local_sidecar_match.go.

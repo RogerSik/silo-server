@@ -1179,6 +1179,9 @@
 ./internal/metadata TestRefreshSkipsWritesAfterAnOrderSaveDB
 ./internal/metadata TestRefreshReportsAFailedRenumberDB
 ./internal/metadata TestLocalizationPassLeavesUnmovedRowsDB
+# A series refresh saves season and episode text in the saved languages, never
+# from the library's NFO files, and a failure there does not fail the refresh.
+./internal/metadata TestRefreshStoresEpisodesInSavedLanguagesDB
 # Writing a show's seasons and episodes leaves the pool usable: its transactions
 # run on the one connection they hold, waits for the episode order writes lock
 # hold none, and refreshes finish on a pool of one, two or three connections.
