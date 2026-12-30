@@ -974,6 +974,13 @@ func (s *MetadataService) Process(ctx context.Context, req ProcessRequest) (*Pro
 		}
 	}
 
+	libraryPasses := len(languages)
+	extra, err := s.savedChildLanguages(ctx, req, languages)
+	if err != nil {
+		return nil, err
+	}
+	languages = append(languages, extra...)
+
 	var final ProcessResult
 	// A failed pass comes back with the content ID the item now lives under
 	// when this pass or an earlier one committed a write.
@@ -999,7 +1006,21 @@ func (s *MetadataService) Process(ctx context.Context, req ProcessRequest) (*Pro
 		langReq := req
 		langReq.Language = language
 		langReq.AdoptLanguage = adoptTarget != "" && strings.EqualFold(language, adoptTarget)
+		saved := i >= libraryPasses
+		if saved {
+			if req.ContentID == "" {
+				break // Nothing matched, so there is nothing to translate.
+			}
+			langReq = savedLanguageRequest(langReq)
+		}
 		result, err := s.processInternal(ctx, langReq, resolveChain)
+		if err != nil && saved && ctx.Err() == nil {
+			// The item is complete in its libraries' languages. The next
+			// refresh asks for this one again.
+			slog.WarnContext(ctx, "metadata: refreshing a saved language failed", "component", "metadata",
+				"content_id", req.ContentID, "language", language, "error", err)
+			continue
+		}
 		if err != nil {
 			if result != nil && result.ContentID != "" {
 				final.ContentID = result.ContentID
@@ -1797,7 +1818,7 @@ func (s *MetadataService) processInternal(ctx context.Context, req ProcessReques
 	// skipLocalProvider leaves the local (identity-hint) provider out of every
 	// item-level phase: an Identify, and a refresh whose local files conflict
 	// with an admin's Identify choice.
-	skipLocalProvider := req.Mode == ModeIdentify
+	skipLocalProvider := req.Mode == ModeIdentify || req.skipLocal
 	var early map[*PluginProvider]*earlyDetails
 	defer func() {
 		for _, lookup := range early { // A run can end before it uses one.
@@ -2353,6 +2374,7 @@ func (s *MetadataService) processInternal(ctx context.Context, req ProcessReques
 		if err != nil {
 			return nil, err
 		}
+		skipLocalProvider = skipLocalProvider || req.skipLocal
 		if skipLocalProvider {
 			localHints = nil
 		}
@@ -5923,6 +5945,12 @@ func (s *MetadataService) refreshSeriesChildTarget(
 	if err != nil {
 		return err
 	}
+	// A saved language is asked for like a library's, without local files.
+	saved, err := s.savedChildLanguages(ctx, ProcessRequest{ContentID: seriesID}, languages)
+	if err != nil {
+		return err
+	}
+	languages = append(languages, saved...)
 	mergeMode := MergeFillEmpty
 	if mode == ModeScheduledRefresh || mode == ModeManualRefresh || mode == ModeIdentify {
 		mergeMode = MergeReplaceUnlocked
@@ -5985,6 +6013,7 @@ func (s *MetadataService) refreshSeriesChildTarget(
 	fetchTarget := func(language string, strict bool) (*targetAnswer, error) {
 		var answer targetAnswer
 		var err error
+		skipLocal := skipLocal || slices.Contains(saved, language)
 		if answer.providerIDs, err = s.resolveSeriesRefreshProviderIDs(ctx, series, folderID, language, localCtx, skipLocal, strict); err != nil {
 			return nil, err
 		}

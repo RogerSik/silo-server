@@ -2256,8 +2256,8 @@ after a language is removed from the setting.
   the language is not listed in the setting), the profile gets the item's own
   text, or an AI translation of its description.
 
-Seasons and episodes have provider text only in the languages of their
-libraries.
+Seasons and episodes have provider text in the languages of their libraries and
+those listed in `metadata.saved_languages`, but `all` does not cover them.
 
 ## Description translation
 

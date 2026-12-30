@@ -1140,8 +1140,13 @@ items get text for newly listed languages on their next scheduled or manual
 refresh. Each language uses about 0.5 MB of database space per 1,000 movies and
 series, and `all` uses about 10 MB. Libraries always save text in their own
 language. Removing a language stops refreshes from saving new text in it; text
-already saved stays visible and titles stay searchable. Seasons and episodes
-are not covered. See "Localized titles and descriptions" in
+already saved stays visible and titles stay searchable.
+
+Providers send seasons and episodes in one language per request, so a refresh of
+a series, season or episode runs once more for each listed language that no
+library holding the series uses, without its local files, whose text is in the
+library's language. Each such language adds about as many provider requests as
+the refresh itself. `all` covers movies and series only. See "Localized titles and descriptions" in
 [catalog-api.md](catalog-api.md).
 
 `metadata.cache_images` defaults to `true` on fresh installations. It no longer
