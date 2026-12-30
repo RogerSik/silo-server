@@ -81340,6 +81340,24 @@
       "value": "⟦Šĥöŵ ṽéŕšîöñš ƒŕöɱ åļļ ļîƀŕåŕîéš~~~~~~~~~~~~~⟧"
     }
   ],
+  "web.admin.settings.libraryMetadata.general.defaultLanguage.description": [
+    {
+      "type": 0,
+      "value": "⟦Þŕöƒîļéš ţĥåţ ĥåṽé ñöţ çĥöšéñ å ɱéţåđåţå ļåñĝûåĝé šéé ţîţļéš åñđ đéšçŕîþţîöñš îñ ţĥîš öñé. Åñýöñé çåñ šţîļļ çĥööšé åñöţĥéŕ îñ ţĥéîŕ öŵñ šéţţîñĝš.~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.settings.libraryMetadata.general.defaultLanguage.label": [
+    {
+      "type": 0,
+      "value": "⟦Đéƒåûļţ ɱéţåđåţå ļåñĝûåĝé~~~~~~~~~~⟧"
+    }
+  ],
+  "web.admin.settings.libraryMetadata.general.defaultLanguage.library": [
+    {
+      "type": 0,
+      "value": "⟦Éåçĥ ļîƀŕåŕý'š ļåñĝûåĝé~~~~~~~~~~⟧"
+    }
+  ],
   "web.admin.settings.libraryMetadata.general.fallbackLanguage.description": [
     {
       "type": 0,
