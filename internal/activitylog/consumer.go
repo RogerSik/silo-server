@@ -62,14 +62,24 @@ func (c *Consumer) Run(ctx context.Context, ch <-chan *LogEntry) {
 	}.Run(ctx, ch)
 }
 
+// syncClientAgents are User-Agent prefixes of watched-state sync services. They
+// poll with every linked account's own session, so their requests say nothing
+// about whether its owner uses Silo.
+var syncClientAgents = []string{"CrossWatch/"}
+
+func fromSyncClient(e LogEntry) bool {
+	return slices.ContainsFunc(syncClientAgents, func(prefix string) bool { return strings.HasPrefix(e.UserAgent, prefix) })
+}
+
 // recordLastActivity moves each account's user_last_activity row forward to
 // its newest entry in the batch. Accounts are written in id order so batches
 // from different nodes lock the same rows in the same order and cannot
-// deadlock; an older timestamp never overwrites a newer one.
+// deadlock; an older timestamp never overwrites a newer one. Requests from
+// sync services do not count.
 func recordLastActivity(ctx context.Context, pool consumerDB, entries []LogEntry) error {
 	latest := map[int]time.Time{}
 	for _, e := range entries {
-		if e.UserID == nil {
+		if e.UserID == nil || fromSyncClient(e) {
 			continue
 		}
 		if ts, ok := latest[*e.UserID]; !ok || e.Timestamp.After(ts) {
